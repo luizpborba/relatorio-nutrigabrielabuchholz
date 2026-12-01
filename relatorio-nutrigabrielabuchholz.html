@@ -347,6 +347,24 @@ details.allp[open] summary{margin-bottom:16px}
   .top-m b{font-size:16px}
   .top-m span{font-size:9.5px}
 }
+/* SETAS E TRANSIÇÕES DO CARROSSEL */
+.car-wrap{position:relative}
+.car{scroll-behavior:smooth;scroll-padding:0 2px}
+.pc{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,opacity .35s ease}
+.pc:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(31,42,36,.06),0 16px 36px rgba(31,42,36,.12)}
+.pc .im img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .im img{transform:scale(1.04)}
+.cnav{position:absolute;top:calc(50% - 40px);z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(255,253,249,.94);box-shadow:0 6px 18px rgba(31,42,36,.16);cursor:pointer;display:grid;place-items:center;transition:opacity .3s ease,transform .25s ease,background .25s ease}
+.cnav:hover{background:var(--green);border-color:var(--green)}
+.cnav:hover::before{border-color:#fff}
+.cnav:active{transform:scale(.94)}
+.cnav::before{content:"";width:10px;height:10px;border-top:2px solid var(--ink);border-right:2px solid var(--ink);transition:border-color .25s ease}
+.cnav.prev{left:-18px}.cnav.prev::before{transform:rotate(-135deg);margin-left:4px}
+.cnav.next{right:-18px}.cnav.next::before{transform:rotate(45deg);margin-right:4px}
+.cnav[disabled]{opacity:0;pointer-events:none}
+.car-count{font-variant-numeric:tabular-nums}
+@media (max-width:860px){.cnav.prev{left:4px}.cnav.next{right:4px}.cnav{width:40px;height:40px}}
+@media (prefers-reduced-motion:reduce){.car{scroll-behavior:auto}.pc,.pc .im img{transition:none}}
 .lrow{display:flex;gap:12px;align-items:center}.lrow img{width:46px;height:58px;object-fit:cover;border-radius:8px;flex:none}
 
 </style>
@@ -615,8 +633,10 @@ details.allp[open] summary{margin-bottom:16px}
 <section id="anexo"><div class="wrap">
   <div class="sh"><span class="no">11</span><h2>Todas as publicações</h2><p>As 139 publicações de 2026, na ordem em que aparecem no perfil.</p></div>
   <details class="allp"><summary>Ver as 139 publicações</summary>
-    <div class="car-hint"><span>Arraste para o lado</span><span>Toque na capa para abrir no Instagram</span></div>
-    <div class="car"><a class=pc href="https://www.instagram.com/p/DfBF7T8Dqh4/" target=_blank rel=noopener style="--c:#2f6b4f"><div class=im><img src="capas/DfBF7T8Dqh4.jpg" alt="" loading=lazy><span class=ty>Carrossel</span></div>
+    <div class="car-hint"><span>Use as setas ou arraste para o lado</span><span>Toque na capa para abrir no Instagram</span></div>
+    <div class="car-wrap">
+      <button class="cnav prev" type="button" aria-label="Publicações anteriores" disabled></button>
+      <div class="car" id="car"><a class=pc href="https://www.instagram.com/p/DfBF7T8Dqh4/" target=_blank rel=noopener style="--c:#2f6b4f"><div class=im><img src="capas/DfBF7T8Dqh4.jpg" alt="" loading=lazy><span class=ty>Carrossel</span></div>
 <div class=strip><div class=dt><span>27/10/2026</span><span>Resultados</span></div><div class=tt>Treino + dieta alinhados = físico lapidado</div>
 <div class=st><div><b>13</b><span>curtidas</span></div><div><b>0</b><span>coment.</span></div><div><b>0</b><span>compart.</span></div></div></div></a><a class=pc href="https://www.instagram.com/p/DfQJJEjmm1t/" target=_blank rel=noopener style="--c:#2f6b4f"><div class=im><img src="capas/DfQJJEjmm1t.jpg" alt="" loading=lazy><span class=ty>Carrossel</span></div>
 <div class=strip><div class=dt><span>02/11/2026</span><span>Resultados</span></div><div class=tt>Treinar pesado é metade do caminho</div>
@@ -895,9 +915,23 @@ details.allp[open] summary{margin-bottom:16px}
 <div class=st><div><b>8</b><span>curtidas</span></div><div><b>0</b><span>coment.</span></div><div><b>1</b><span>compart.</span></div></div></div></a><a class=pc href="https://www.instagram.com/p/DS_M0bHjqj9/" target=_blank rel=noopener style="--c:#8a7f74"><div class=im><img src="capas/DS_M0bHjqj9.jpg" alt="" loading=lazy><span class=ty>Carrossel</span></div>
 <div class=strip><div class=dt><span>02/01/2026</span><span>Chamadas,</span></div><div class=tt>Carrossel sem legenda</div>
 <div class=st><div><b>8</b><span>curtidas</span></div><div><b>0</b><span>coment.</span></div><div><b>0</b><span>compart.</span></div></div></div></a></div>
+      <button class="cnav next" type="button" aria-label="Próximas publicações"></button>
+    </div>
   </details>
 </div></section>
 
 <footer><div class="wrap">Relatório de desempenho de conteúdo · @nutrigabrielabuchholz · Dados públicos coletados em 01/12/2026</div></footer>
+<script>
+(function(){
+  var car=document.getElementById('car'); if(!car) return;
+  var prev=document.querySelector('.cnav.prev'), next=document.querySelector('.cnav.next');
+  function step(){ var c=car.querySelector('.pc'); if(!c) return car.clientWidth; var gap=parseFloat(getComputedStyle(car).columnGap)||14; var per=Math.max(1,Math.floor((car.clientWidth+gap)/(c.offsetWidth+gap))); return per*(c.offsetWidth+gap); }
+  function upd(){ prev.disabled=car.scrollLeft<=4; next.disabled=car.scrollLeft+car.clientWidth>=car.scrollWidth-4; }
+  prev.addEventListener('click',function(){ car.scrollBy({left:-step(),behavior:'smooth'}); });
+  next.addEventListener('click',function(){ car.scrollBy({left:step(),behavior:'smooth'}); });
+  car.addEventListener('scroll',function(){ window.requestAnimationFrame(upd); },{passive:true});
+  window.addEventListener('resize',upd); document.querySelector('details.allp').addEventListener('toggle',upd); upd();
+})();
+</script>
 </body>
 </html>
